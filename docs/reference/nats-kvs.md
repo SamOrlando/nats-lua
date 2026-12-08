@@ -100,14 +100,17 @@ Error convention for writes: runtime and argument errors are returned, never
 raised: `nil, err` (plus the reply `msg` and the JetStream `api_error` table
 when the server rejected the write). Revisions are integers on Lua 5.3+.
 
-### kv:put(key, value)
+### kv:put(key, value, opts)
 
-ADR-8 Put. Returns: `revision, msg` (`msg` is the pub ack reply, with `msg.ack`
+ADR-8 Put. `opts.ttl` (seconds or string) sets `Nats-TTL`, the same header
+`create` uses. The bucket needs `limit_marker_ttl`. Omitting `opts` leaves the
+header off. Returns: `revision, msg` (`msg` is the pub ack reply, with `msg.ack`
 and `msg.revision`); `nil, 'invalid key name'`; `nil, description, msg,
 api_error`; `nil, 'timeout'`. Changed in 0.4.0 (returned `msg` first).
 
 ```lua
 local rev = assert(kv:put('app.level', '3'))
+kv:put('session.1', 'token', { ttl = 30 })
 ```
 
 ### kv:update(key, value, last)

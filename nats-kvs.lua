@@ -272,10 +272,14 @@ end
 
 local function expect(rev) return { ['Nats-Expected-Last-Subject-Sequence'] = format('%d', rev) } end
 
--- put(key, value) -> revision, reply msg | nil, err  (ADR-8 Put)
-function kvsm.put(kv, key, value)
+-- put(key, value [, {ttl=seconds}]) -> revision, reply msg | nil, err  (ADR-8 Put)
+-- opts.ttl sets Nats-TTL, the same header create uses. No opts keeps the header off.
+function kvsm.put(kv, key, value, opts)
 	if not valid_key_name(key) then return nil, 'invalid key name' end
-	return kv_publish(kv, key, value, nil)
+	opts = type(opts) == 'table' and opts or {}
+	local header
+	if opts.ttl then header = { ['Nats-TTL'] = nats.jetstream.ttl_string(opts.ttl) } end
+	return kv_publish(kv, key, value, header)
 end
 
 -- update(key, value, last) -> revision, reply msg | nil, err  (ADR-8 Update: compare-and-set)
