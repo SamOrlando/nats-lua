@@ -361,9 +361,14 @@ Full reference for every public function, object and constant:
 - With the default runtime, push flow control, heartbeats, watchers and service
   endpoints run while the owner is inside `step` or `wait`. `start()` needs a
   host `runtime.spawn`. See [Connection owner](#connection-owner).
-- ADR-50 fast-ingest batch publishing, ADR-51 scheduler helpers (headers only),
-  ADR-63 backup/restore, codecs and tracing are not implemented.
-- WebSocket has no permessage-deflate compression.
+- ADR-48 sends a limit-marker TTL without reading `$JS.API.INFO` for API level 1.
+- ADR-50 fast-ingest batches, ADR-51 schedule stop/purge and the headers other
+  than `schedule` / `schedule_target`, ADR-60 `CONSUMER.RESET`, and ADR-63
+  backup/restore are not implemented. Details are in
+  [docs/ADR-COMPLIANCE.md](docs/ADR-COMPLIANCE.md).
+- ADR-54 KV codecs are still Proposed. ADR-41 tracing is a server ADR; set
+  `Nats-Trace-Dest`, `Nats-Trace-Only`, or `traceparent` on the publish.
+- WebSocket has no permessage-deflate compression. ADR-40 does not specify it.
 - TLS defaults to `verify = "none"`. Set `tls` for certificate checks.
 
 ## Feature matrix vs. the NATS ADRs
@@ -390,6 +395,7 @@ The full per-ADR list is in [docs/ADR-COMPLIANCE.md](docs/ADR-COMPLIANCE.md).
 | JetStream API, errors, paging, API prefix/domain | ADR-1/7/19 | ✅ |
 | Streams, msg get/delete, direct get, batch / multi-last direct get | ADR-1/10/31 | ✅ |
 | JetStream publish with expectations, per message TTL | ADR-22/43 | ✅ |
+| JetStream calls do not branch on the server release version | ADR-44 | ✅ |
 | Pull consumers fetch/next, status 100/404/408/409/423 | ADR-13/9 | ✅ |
 | Consume / messages (simplified API), heartbeats, re-pull thresholds | ADR-37 | ✅ |
 | Ordered consumer (pull and push) | ADR-17 | ✅ |
@@ -397,12 +403,16 @@ The full per-ADR list is in [docs/ADR-COMPLIANCE.md](docs/ADR-COMPLIANCE.md).
 | Consumer pause / resume, priority groups (pinned, overflow), unpin | ADR-42 | ✅ |
 | Counters (`Nats-Incr`) | ADR-49 | ✅ |
 | Atomic batch publish | ADR-50 | ✅ (fast-ingest batches ❌) |
-| Message scheduling | ADR-51 | ◐ header passthrough (`schedule`, `schedule_target`) |
+| Message scheduling | ADR-51 | ◐ `schedule` and `schedule_target`; other schedule headers via `header`; no stop/purge helper |
 | KV full API: watch (history, meta only, ignore deletes, updates only, resume), keys, history, purge_deletes, create/update with revision | ADR-8 | ✅ |
-| KV limit markers / per key TTL, mirrors and sources | ADR-48/8 | ✅ |
+| KV limit markers / per key TTL | ADR-48 | ◐ no `$JS.API.INFO` check before the marker TTL |
+| KV mirrors and sources, including subject transforms | ADR-8/57 | ✅ (ADR-57 is still Proposed) |
+| Consumer delivery reset on WQ/Interest sourcing | ADR-60 | ◐ ordered consumers detect the gap; no `CONSUMER.RESET` method |
 | Object store (create/bind/put/get/info/meta/delete/list/links/seal/status), watcher | ADR-20 | ✅ wire compatible with nats.go |
 | Service API (micro) with PING/INFO/STATS, groups, errors | ADR-32 | ✅ |
-| Backup/restore, codecs, tracing | ADR-63/54/41 | ❌ |
+| Stream backup and restore | ADR-63 | ❌ |
+| KV codecs | ADR-54 | ❌ still Proposed |
+| Message path tracing | ADR-41 | server ADR; set the trace headers on publish |
 
 ## Client options
 
